@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Кликер</title>
+    <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+    <style>
+      body {
+        box-sizing: border-box;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        background: var(--tg-theme-bg-color, #f8fafc);
+        color: var(--tg-theme-text-color, #0f172a);
+        font: 16px system-ui, sans-serif;
+      }
+
+      main { text-align: center; }
+      h1 { margin: 0; font-size: 1.25rem; }
+
+      output {
+        display: block;
+        margin: 12px 0 24px;
+        font-size: 4rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      button {
+        min-width: 128px;
+        min-height: 48px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--tg-theme-button-color, #145bcc);
+        color: var(--tg-theme-button-text-color, #fff);
+        font: inherit;
+        font-weight: 600;
+      }
+
+      button:disabled { opacity: 0.6; }
+      #status { min-height: 1.5em; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Кликер</h1>
+      <output id="count" aria-label="Количество кликов">—</output>
+      <button id="increment" type="button" disabled>+1</button>
+      <p id="status" role="status"></p>
+    </main>
+    <script>
+      const app = window.Telegram?.WebApp;
+      const count = document.querySelector('#count');
+      const button = document.querySelector('#increment');
+      const status = document.querySelector('#status');
+
+      function updateCount(endpoint) {
+        button.disabled = true;
+        status.textContent = '';
+
+        app.Serverless.call(endpoint, (error, result) => {
+          if (error) {
+            const loading = endpoint === 'getCount';
+            status.textContent = loading
+              ? 'Не удалось загрузить счётчик. Открой приложение заново.'
+              : 'Не удалось сохранить клик. Попробуй ещё раз.';
+            button.disabled = loading;
+            return;
+          }
+
+          count.textContent = result.clicks;
+          button.disabled = false;
+        });
+      }
+
+      app?.ready();
+      if (app?.initData && app.Serverless) {
+        button.addEventListener('click', () => updateCount('incrementCount'));
+        updateCount('getCount');
+      } else {
+        status.textContent = 'Открой кликер из профиля бота в Telegram.';
+      }
+    </script>
+  </body>
+</html>
